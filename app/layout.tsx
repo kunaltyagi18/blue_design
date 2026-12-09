@@ -2,11 +2,15 @@ import type { Metadata } from "next";
 import "@fontsource-variable/hanken-grotesk/wght.css";
 import "./globals.css";
 import "./studio-sections.css";
+import "./nexnid-pages.css";
+import "./inner-pages.css";
+import { company } from "./content";
 
 export const metadata: Metadata = {
-  title: "Retro Interior Company — Old soul. New rooms.",
-  description: "Retro Interior Company designs residential, hospitality, and creative spaces with memory, color, and modern comfort.",
-  icons: { icon: "/icon.svg" },
+  metadataBase: new URL(company.url),
+  title: { default: "Nexnid | Interior Design in Mumbai", template: "%s | Nexnid" },
+  description: company.description,
+  icons: { icon: company.favicon, shortcut: "/nexnid/favicon.png" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -21,7 +25,16 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           setTimeout(() => classes.remove('motion-preflight', 'motion-boot'), 8000);
         })();` }} />
       </head>
-      <body>{children}</body>
+      <body>
+        <svg width="0" height="0" className="absolute" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="photo-detail" colorInterpolationFilters="sRGB">
+              <feConvolveMatrix order="3" kernelMatrix="0 -.08 0 -.08 1.32 -.08 0 -.08 0" edgeMode="duplicate" preserveAlpha="true" />
+            </filter>
+          </defs>
+        </svg>
+        {children}
+      </body>
     </html>
   );
 }

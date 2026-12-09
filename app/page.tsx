@@ -4,7 +4,7 @@ export default function Page() {
   return (
     <Landing heroPoster={{
       src: "/media/hero-poster.webp",
-      alt: "Sunlit lounge with a curved cognac velvet sofa, an olive chair, and a brass lamp",
+      alt: "Navy sectional and round walnut coffee table beside a warmly lit open kitchen",
     }} />
   );
 }

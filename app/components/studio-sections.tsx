@@ -1,58 +1,51 @@
 "use client";
 
-import Image from "next/image";
 import gsap from "gsap";
-import { Flip } from "gsap/Flip";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useEffect, useRef, useState } from "react";
-import { flushSync } from "react-dom";
-import {
-  categories, enquiryUrl, expertise, journal, navigation, process, projects,
-  services, sourcing, studioApproach, studioUrl, testimonials, type Category,
-} from "../content";
-import { Action, Arrow, Brand, Heading } from "./ui";
+import { approach, company, demoEnquiryHref, process, serviceScope, statistics, testimonials } from "../content";
+import { homePhotos } from "../home-media";
+import ContactSections from "./contact-sections";
+import { DecorIcon, Photo } from "./photo";
+import { Action, Arrow, Heading } from "./ui";
+import FaqList from "./faq-list";
+import InteriorPackages from "./interior-packages";
+import ProjectGallery from "./project-gallery";
+import ServiceShowcase from "./service-showcase";
+import SiteFooter from "./site-footer";
 
-const projectUrl = (slug: string) => `${studioUrl}/projects/${slug}/`;
-const mediaUrl = (slug: string) => `/media/${slug}.webp`;
-
-function Photo({ name, alt, sizes, className = "" }: { name: string; alt: string; sizes: string; className?: string }) {
+function StatisticValue({ value, suffix }: { value: number; suffix?: string }) {
   return (
-    <figure className={`studio-photo ${className}`} data-mask>
-      <div className="studio-zoom"><Image src={mediaUrl(name)} alt={alt} fill sizes={sizes} /></div>
-    </figure>
+    <strong className="studio-stat-value">
+      <span className="sr-only">{value}{suffix}</span>
+      <span aria-hidden="true"><span data-count>{value}</span>{suffix}</span>
+    </strong>
   );
 }
 
-function DecorIcon({ name, size }: { name: string; size: number }) {
-  return <Image src={`/studio-decor/${name}.svg`} width={size} height={size} alt="" unoptimized />;
-}
-
-function About() {
+export function AboutSection() {
+  const homes = statistics[0];
   return (
     <section className="studio-section studio-about" id="about" aria-label="About Us" tabIndex={-1}>
       <div className="studio-shell studio-about-grid">
         <div className="studio-about-images">
-          <Photo name="cobalt-house" alt={projects[1].alt} sizes="(min-width: 992px) 36vw, 85vw" className="studio-about-primary" />
+          <Photo src={homePhotos.living} alt="Living room concept with warm walnut and natural linen" sizes="(min-width: 992px) 36vw, 85vw" className="studio-about-primary" />
           <div className="studio-about-overlap">
-            <Photo name="riviera-apartment" alt={projects[3].alt} sizes="(min-width: 992px) 30vw, 65vw" />
-            <p className="studio-era" data-rise><strong>’60s &amp; ’70s</strong><span>Design roots</span></p>
+            <Photo src="/nexnid/services/service-projects/foyer_design.jpg" alt="Foyer design from Nexnid’s gallery" sizes="(min-width: 992px) 30vw, 65vw" />
+            <p className="studio-era" data-rise><StatisticValue {...homes} /><span>{homes.label}</span></p>
           </div>
-          <div className="studio-about-side" data-rise><span>Built to be lived in</span><span className="studio-about-side-icon"><Arrow direction="diagonal" /></span></div>
+          <div className="studio-about-side" data-rise><span>Built for daily life</span><span className="studio-about-side-icon"><Arrow direction="diagonal" /></span></div>
         </div>
         <div className="studio-about-copy">
-          <Heading label="About Us">The best rooms of the seventies <em>never went out of style.</em></Heading>
-          <p className="studio-lead" data-rise="0.2">Retro Interior Company creates rooms with memory, color, and modern comfort. We restore the best ideas of the late sixties and seventies, then make them work beautifully now.</p>
+          <Heading label="About Nexnid">End-to-end interiors <em>made simple.</em></Heading>
+          <p className="studio-lead" data-rise="0.2">{company.description} The team manages design, material selection and execution through final styling.</p>
           <div className="studio-about-details">
             <div>
-              <ul className="studio-checks" data-rise="0.3">
-                <li>Period character and modern comfort</li>
-                <li>From first sketch to final styling</li>
-              </ul>
-              <div data-rise="0.4"><Action href="#process">How We Work</Action></div>
+              <ul className="studio-checks" data-rise="0.3"><li>Full-home design and renovation</li><li>Modular interiors and custom furniture</li></ul>
+              <div data-rise="0.4"><Action href="#process">See Our Process</Action></div>
             </div>
             <div className="studio-about-contact" data-rise="0.3">
-              <a href={enquiryUrl}><span className="studio-contact-icon"><Arrow direction="diagonal" /></span><span>Have a room in mind?<strong>Start a project</strong></span></a>
-              <div><span className="studio-contact-thumb"><Image src={mediaUrl("vignette")} alt="" fill sizes="40px" /></span><span><strong>Retro Interior Co.</strong>Interior Design Studio</span></div>
+              <a href={demoEnquiryHref}><span className="studio-contact-icon"><Arrow direction="diagonal" /></span><span>Have a room in mind?<strong>Start a project</strong></span></a>
+              <a href={company.phoneHref}><span className="studio-contact-icon"><Arrow direction="diagonal" /></span><span>Call Nexnid<strong>{company.phone}</strong></span></a>
             </div>
           </div>
         </div>
@@ -61,17 +54,17 @@ function About() {
   );
 }
 
-function WhyChooseUs() {
+export function WhyChooseUs() {
   return (
-    <section className="studio-section studio-pale" id="why-choose-us" aria-label="Why Choose Us" tabIndex={-1}>
+    <section className="studio-section studio-pale" id="why-choose-us" aria-label="Why Choose Nexnid" tabIndex={-1}>
       <div className="studio-shell studio-why-grid">
         <div>
-          <Heading label="Why Choose Us">Period character, <em>made for everyday life.</em></Heading>
-          <p className="studio-lead" data-rise="0.2">We draw on the late sixties and seventies and make those ideas work for the way you live today.</p>
+          <Heading label="Why Choose Nexnid">One team, <em>from design to handover.</em></Heading>
+          <p className="studio-lead" data-rise="0.2">The studio brings planning, design and execution together, with a clear scope and scheduled milestones.</p>
           <ul className="studio-why-features">
-            {studioApproach.map(({ title, text }, index) => (
+            {approach.slice(0, 3).map(({ title, text }, index) => (
               <li key={title} data-rise={index * 0.15}>
-                <span className="studio-feature-icon"><DecorIcon name={`icon-why-choose-${index + 1}`} size={24} /></span>
+                <span className="studio-feature-icon"><DecorIcon name={"icon-why-choose-" + (index + 1)} size={24} /></span>
                 <div><h3>{title}</h3><p>{text}</p></div>
               </li>
             ))}
@@ -79,12 +72,12 @@ function WhyChooseUs() {
         </div>
         <div className="studio-mosaic">
           <div>
-            <Photo name="sunset-lounge" alt={projects[0].alt} sizes="(min-width: 992px) 29vw, 53vw" />
-            <Photo name="velvet-library" alt={projects[2].alt} sizes="(min-width: 992px) 23vw, 40vw" />
+            <Photo src="/nexnid/services/service-projects/false_celing.jpg" alt="Nexnid ceiling design" sizes="(min-width: 992px) 29vw, 53vw" />
+            <Photo src={homePhotos.bathroom} alt="Bathroom concept with oak cabinetry and pale stone" sizes="(min-width: 992px) 23vw, 40vw" />
           </div>
           <div>
-            <Photo name="studio-74" alt={projects[4].alt} sizes="(min-width: 992px) 34vw, 63vw" />
-            <Photo name="vignette" alt="Amber lighting and a vintage telephone on a walnut console" sizes="(min-width: 992px) 18vw, 32vw" />
+            <Photo src="/nexnid/services/service-projects/stair_design.jpg" alt="Nexnid stair design" sizes="(min-width: 992px) 34vw, 63vw" />
+            <Photo src={homePhotos.balcony} alt="Balcony concept with timber decking and leafy planters" sizes="(min-width: 992px) 18vw, 32vw" />
           </div>
         </div>
       </div>
@@ -92,85 +85,31 @@ function WhyChooseUs() {
   );
 }
 
-function Services({ selectCategory }: { selectCategory: (category: Category) => void }) {
-  return (
-    <section className="studio-section" id="services" aria-label="Our Services" tabIndex={-1}>
-      <div className="studio-shell">
-        <div className="studio-split">
-          <Heading label="Our Services">Interior design for <em>the way you live.</em></Heading>
-          <p data-rise="0.2">From conversation pits to creative studios, we bring the palette, materials, and practical details together.</p>
-        </div>
-        <div className="studio-service-grid">
-          {services.map((service, index) => (
-            <a className="studio-card studio-service-card" key={service.category} href="#projects" onClick={() => selectCategory(service.category)} data-rise={index * 0.2}>
-              <Photo name={service.image} alt="" sizes="(min-width: 992px) 31vw, (min-width: 576px) 50vw, 100vw" />
-              <span className="studio-card-arrow"><Arrow direction="diagonal" /></span>
-              <div className="studio-card-copy"><h3>{service.name}</h3><p>{service.description}</p></div>
-            </a>
-          ))}
-        </div>
-        <div className="studio-center-action" data-rise="0.3"><Action href={enquiryUrl}>Discuss a Project</Action></div>
-      </div>
-    </section>
-  );
-}
-
-function Projects({ category, selectCategory, grid }: {
-  category: Category;
-  selectCategory: (category: Category) => void;
-  grid: React.RefObject<HTMLDivElement | null>;
-}) {
-  return (
-    <section className="studio-section studio-projects" id="projects" aria-label="Latest Projects" tabIndex={-1}>
-      <div className="studio-shell">
-        <div className="studio-split">
-          <Heading label="Latest Projects">Spaces with <em>a point of view.</em></Heading>
-          <p data-rise="0.2">Burnt velvet, cobalt lacquer, soft plaster, and rooms that feel unmistakably themselves.</p>
-        </div>
-        <div className="studio-project-filters" role="group" aria-label="Filter projects">
-          {categories.map((choice) => (
-            <button type="button" aria-pressed={category === choice} key={choice} onClick={() => selectCategory(choice)}>{choice}</button>
-          ))}
-        </div>
-        <div className="studio-project-grid" ref={grid}>
-          {projects.map((project) => (
-            <a className="studio-card studio-project-card" href={projectUrl(project.slug)} hidden={category !== "All" && category !== project.category} key={project.slug}>
-              <Photo name={project.slug} alt={project.alt} sizes="(min-width: 768px) 48vw, 100vw" />
-              <span className="studio-card-arrow"><Arrow direction="diagonal" /></span>
-              <div className="studio-card-copy"><p>{project.category}</p><h3>{project.name}</h3></div>
-            </a>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function ProcessAndSourcing() {
+export function ProcessSection() {
   return (
     <div className="studio-process-band">
       <section className="studio-process studio-shell" id="process" aria-label="How We Work" tabIndex={-1}>
         <div className="studio-split">
-          <Heading label="How We Work">From first sketch <em>to final styling.</em></Heading>
-          <p data-rise="0.2">We take the room from the first conversation to the final installation, with care for how it will be used every day.</p>
+          <Heading label="Our Process">Transform your home <em>the Nexnid way.</em></Heading>
+          <p data-rise="0.2">Work with Nexnid from the first design conversation through factory production, installation and handover.</p>
         </div>
         <ol className="studio-process-grid">
           {process.map(([name, text], index) => (
-            <li key={name} data-rise={index * 0.15}>
-              <DecorIcon name={`icon-how-we-work-${index + 1}`} size={60} />
+            <li key={name} data-rise={index * 0.12}>
+              <DecorIcon name={"icon-how-we-work-" + (index % 4 + 1)} size={60} />
               <h3>0{index + 1}. {name}</h3><p>{text}</p>
             </li>
           ))}
         </ol>
       </section>
-      <section className="studio-sourcing studio-shell" id="sourcing" aria-label="Studio sourcing network" tabIndex={-1}>
-        <h2 className="sr-only">Studio Sourcing Network</h2>
-        <ul className="sr-only">{sourcing.map((item) => <li key={item}>{item}</li>)}</ul>
+      <section className="studio-sourcing studio-shell" aria-label="Design and execution services">
+        <h2 className="sr-only">Design and execution services</h2>
+        <ul className="sr-only">{serviceScope.map((item) => <li key={item}>{item}</li>)}</ul>
         <div className="studio-sourcing-window" aria-hidden="true">
           <div className="studio-sourcing-track">
             {[0, 1].map((pass) => (
               <div className="studio-sourcing-group" key={pass}>
-                {sourcing.map((item, index) => <div className="studio-sourcing-item" key={item}><span className={`studio-sourcing-mark mark-${index}`} />{item}</div>)}
+                {serviceScope.map((item, index) => <div className="studio-sourcing-item" key={item}><span className={"studio-sourcing-mark mark-" + index} />{item}</div>)}
               </div>
             ))}
           </div>
@@ -179,6 +118,13 @@ function ProcessAndSourcing() {
     </div>
   );
 }
+
+const expertise = [
+  { icon: "planning", label: ["Space", "Planning"] },
+  { icon: "materials", label: ["Material", "Selection"] },
+  { icon: "furniture", label: ["Custom", "Furniture"] },
+  { icon: "lighting", label: ["Lighting", "Design"] },
+] as const;
 
 function ExpertiseIcon({ name }: { name: (typeof expertise)[number]["icon"] }) {
   const paths = {
@@ -194,13 +140,13 @@ function ExpertiseIcon({ name }: { name: (typeof expertise)[number]["icon"] }) {
   );
 }
 
-function Approach() {
+export function ApproachSection() {
   return (
     <section className="studio-section studio-skills" id="skills" aria-label="Our Approach" tabIndex={-1}>
       <div className="studio-shell studio-skills-grid">
         <div className="studio-approach-copy">
           <Heading label="Our Approach">From the floor plan <em>to the finishing details.</em></Heading>
-          <p className="studio-lead" data-rise="0.2">We start with the way a room needs to work, then choose materials, furniture, and lighting with the character to suit it.</p>
+          <p className="studio-lead" data-rise="0.2">Nexnid combines functional space planning, material selection, construction and final styling. A defined scope and staged approvals guide the work.</p>
           <ul className="studio-expertise">
             {expertise.map(({ icon, label: [first, second] }, index) => (
               <li key={icon} data-rise={index * 0.11}>
@@ -209,12 +155,12 @@ function Approach() {
               </li>
             ))}
           </ul>
-          <div className="studio-expertise-action" data-rise="0.2"><Action href="#services">Explore Our Expertise</Action></div>
+          <div className="studio-expertise-action" data-rise="0.2"><Action href="#services">Explore Our Services</Action></div>
         </div>
         <div className="studio-skill-images">
-          <Photo name="nightcap-bar" alt={projects[5].alt} sizes="(min-width: 992px) 24vw, 57vw" className="studio-skill-primary" />
-          <Photo name="velvet-library" alt={projects[2].alt} sizes="(min-width: 992px) 15vw, 38vw" className="studio-skill-upper" />
-          <Photo name="riviera-apartment" alt={projects[3].alt} sizes="(min-width: 992px) 23vw, 60vw" className="studio-skill-lower" />
+          <Photo src={homePhotos.wardrobe} alt="Wardrobe concept with built-in shelves and timber finishes" sizes="(min-width: 992px) 24vw, 57vw" className="studio-skill-primary" />
+          <Photo src={homePhotos.samples} alt="Interior material samples and drawings on a worktable" sizes="(min-width: 992px) 15vw, 38vw" className="studio-skill-upper" />
+          <Photo src="/nexnid/services/service-projects/tv_unit.jpg" alt="TV unit design by Nexnid" sizes="(min-width: 992px) 26vw, 60vw" className="studio-skill-lower" />
         </div>
       </div>
     </section>
@@ -262,9 +208,9 @@ function Testimonials() {
 
   return (
     <section className="studio-testimonials studio-pale" id="testimonials" aria-label="Client Testimonials" tabIndex={-1} ref={section}>
-      <Photo name="velvet-library" alt={projects[2].alt} sizes="(min-width: 992px) 50vw, 100vw" className="studio-testimonial-photo" />
+      <Photo src={homePhotos.mediaWall} alt="Living room concept with a built-in oak media wall" sizes="(min-width: 992px) 50vw, 100vw" className="studio-testimonial-photo" />
       <div className="studio-testimonial-content">
-        <div className="studio-testimonial-heading"><Heading label="Client Testimonials">Working with <em>Retro Interior Co.</em></Heading></div>
+        <div className="studio-testimonial-heading"><Heading label="Client Testimonials">Working with <em>Nexnid.</em></Heading></div>
         <div className="studio-testimonial-slider" onPointerEnter={() => setPaused(true)}
           onPointerLeave={(event) => { if (!event.currentTarget.contains(document.activeElement)) setPaused(false); }}
           onFocus={() => setPaused(true)}
@@ -277,19 +223,15 @@ function Testimonials() {
               if (Math.abs(delta) > 35) change(delta < 0 ? 1 : -1);
             }} onPointerCancel={() => { dragStart.current = null; }}>
             <div ref={quote}>
-              <p className="studio-testimonial-rating">
-                <span aria-hidden="true">{"★".repeat(slide.rating)}{"☆".repeat(5 - slide.rating)}</span>
-                {slide.rating} out of 5
-              </p>
               <blockquote>{slide.quote}</blockquote>
               <div className="studio-testimonial-author">
-                <span><Image src={mediaUrl("vignette")} alt="" fill sizes="60px" /></span>
+                <span className="testimonial-monogram" aria-hidden="true">N</span>
                 <p><strong>{slide.name}</strong>{slide.project}</p>
               </div>
             </div>
           </div>
           <div className="studio-testimonial-bottom">
-            <p>Demo testimonials for layout preview.</p>
+            <p>{active + 1} of {testimonials.length}</p>
             <div className="studio-slider-buttons">
               <button type="button" onClick={() => change(-1)} aria-label="Previous testimonial"><Arrow direction="left" /></button>
               <button type="button" onClick={() => change(1)} aria-label="Next testimonial"><Arrow /></button>
@@ -301,109 +243,31 @@ function Testimonials() {
   );
 }
 
-function Journal() {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [selected, setSelected] = useState<(typeof journal)[number]>(journal[0]);
-
-  function openArticle(article: (typeof journal)[number]) {
-    setSelected(article);
-    dialog.current?.showModal();
-  }
-
+export function Statistics() {
   return (
-    <section className="studio-section studio-journal" id="journal" aria-label="Latest News and Blogs" tabIndex={-1}>
-      <div className="studio-shell">
-        <div className="studio-split">
-          <Heading label="Latest News & Blogs">Design notes from <em>our latest projects.</em></Heading>
-          <p data-rise="0.2">A closer look at the design choices behind our rooms, from sunken seating to the way we light a library.</p>
-        </div>
-        <div className="studio-journal-grid">
-          {journal.map((article, index) => (
-            <article className="studio-post" key={article.title} data-rise={index * 0.2}>
-              <Photo name={article.project.slug} alt={article.project.alt} sizes="(min-width: 992px) 31vw, (min-width: 576px) 50vw, 100vw" />
-              <h3>{article.title}</h3>
-              <button type="button" onClick={() => openArticle(article)} aria-haspopup="dialog" aria-label={`Read more about ${article.title.replace(/\?$/, "")}`}>Read More <Arrow /></button>
-            </article>
-          ))}
-        </div>
-        <div className="studio-center-action" data-rise="0.3"><Action href="#projects">Explore Our Projects</Action></div>
-      </div>
-      <dialog className="studio-article-dialog" ref={dialog} aria-labelledby="studio-article-title" data-lenis-prevent>
-        <div className="studio-article-header"><p>Studio Journal</p><button type="button" onClick={() => dialog.current?.close()} autoFocus>Close</button></div>
-        <h2 id="studio-article-title">{selected.title}</h2>
-        {selected.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-        <Action href={projectUrl(selected.project.slug)}>View {selected.project.name}</Action>
-      </dialog>
+    <section className="studio-shell studio-statistics" aria-label="Nexnid’s published project statistics">
+      {statistics.map(statistic => <p key={statistic.label}><StatisticValue {...statistic} /><span>{statistic.label}</span></p>)}
     </section>
   );
 }
 
-function Footer() {
-  return (
-    <footer className="studio-footer" id="contact" tabIndex={-1}>
-      <div className="studio-shell">
-        <div className="studio-footer-top"><Brand /><p>Old soul. New rooms.</p></div>
-        <div className="studio-footer-grid">
-          <div>
-            <h2>Information</h2>
-            <ul>{navigation.slice(1).map(([name, href]) => <li key={href}><a href={href}>{name}</a></li>)}<li><a href="#journal">Studio Journal</a></li></ul>
-          </div>
-          <div>
-            <h2>Portfolio</h2>
-            <ul>{projects.slice(0, 4).map((project) => <li key={project.slug}><a href={projectUrl(project.slug)}>{project.name}</a></li>)}</ul>
-          </div>
-          <div>
-            <h2>Contact Us</h2>
-            <p>Retro Interior Company</p><p>Residential, hospitality, and creative interior design</p>
-            <p><a href={enquiryUrl}>Project enquiries <Arrow /></a></p>
-          </div>
-          <div>
-            <h2>Start a Project</h2>
-            <p>Have a room with history, or one that needs it? Tell us about your space and the era you love.</p>
-            <Action href={enquiryUrl} light>Let’s Talk</Action>
-          </div>
-        </div>
-        <p className="studio-footer-bottom">© 2026 Retro Interior Company. All rights reserved.</p>
-      </div>
-    </footer>
-  );
-}
-
 export default function StudioSections() {
-  const grid = useRef<HTMLDivElement>(null);
-  const [category, setCategory] = useState<Category>("All");
-
-  function selectCategory(next: Category) {
-    if (category === next) return;
-    const cards = grid.current?.querySelectorAll<HTMLElement>(".studio-project-card");
-    if (!cards || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setCategory(next);
-      return;
-    }
-    gsap.registerPlugin(Flip);
-    const state = Flip.getState(cards);
-    flushSync(() => setCategory(next));
-    Flip.from(state, {
-      duration: 0.44, ease: "power2.inOut", scale: true, prune: true,
-      onEnter: (items) => gsap.fromTo(items, { scale: 0.94, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.36, clearProps: "opacity,transform" }),
-      onComplete: () => ScrollTrigger.refresh(),
-    });
-    ScrollTrigger.refresh();
-  }
-
   return (
     <>
       <main className="studio-content" id="main" tabIndex={-1}>
-        <About />
+        <AboutSection />
         <WhyChooseUs />
-        <Services selectCategory={selectCategory} />
-        <Projects category={category} selectCategory={selectCategory} grid={grid} />
-        <ProcessAndSourcing />
-        <Approach />
+        <ServiceShowcase />
+        <ProjectGallery featured />
+        <ProcessSection />
+        <ApproachSection />
+        <Statistics />
         <Testimonials />
-        <Journal />
+        <InteriorPackages featured />
+        <FaqList featured />
+        <ContactSections demo />
       </main>
-      <Footer />
+      <SiteFooter demo />
     </>
   );
 }

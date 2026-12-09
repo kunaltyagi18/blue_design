@@ -1,6 +1,8 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, MouseEventHandler, ReactNode } from "react";
+import Image from "next/image";
+import { company } from "../content";
 
-export function Arrow({ direction = "right" }: { direction?: "right" | "diagonal" | "left" }) {
+export function Arrow({ direction = "right" }: { direction?: "right" | "diagonal" | "left" | "down" }) {
   return (
     <span className={`arrow arrow-${direction}`} aria-hidden="true">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
@@ -10,17 +12,24 @@ export function Arrow({ direction = "right" }: { direction?: "right" | "diagonal
   );
 }
 
-export function Brand() {
+export function NexnidLogo() {
   return (
-    <a href="#top" className="brand" aria-label="Retro Interior Company home">
-      <span className="brand-mark" aria-hidden="true"><span /></span>
-      <span>Retro Interior Co.<small>Interior Design Studio</small></span>
+    <span className="nexnid-logo" style={{ "--logo-image": `url("${company.logo}")` } as CSSProperties}>
+      <Image src={company.logo} width={182} height={50} alt="Nexnid" loading="eager" />
+    </span>
+  );
+}
+
+export function Brand({ href = "/", onClick }: { href?: string; onClick?: MouseEventHandler<HTMLAnchorElement> } = {}) {
+  return (
+    <a href={href} onClick={onClick} className="brand" aria-label="Nexnid home">
+      <NexnidLogo />
     </a>
   );
 }
 
-export function Action({ children, href, light = false }: { children: ReactNode; href: string; light?: boolean }) {
-  return <a href={href} className={`action${light ? " action-light" : ""}`}>{children}<Arrow /></a>;
+export function Action({ children, href, light = false, direction = "right", onClick }: { children: ReactNode; href: string; light?: boolean; direction?: "right" | "diagonal"; onClick?: MouseEventHandler<HTMLAnchorElement> }) {
+  return <a href={href} onClick={onClick} className={`action${light ? " action-light" : ""}`}>{children}<Arrow direction={direction} /></a>;
 }
 
 export function Heading({ label, children }: { label: string; children: ReactNode }) {

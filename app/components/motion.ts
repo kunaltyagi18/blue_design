@@ -47,6 +47,25 @@ export function setupPageMotion(root: HTMLElement) {
       });
     });
 
+    gsap.utils.toArray<HTMLElement>("[data-count]", root).forEach((item) => {
+      const countUp = gsap.fromTo(item, { textContent: 0 }, {
+        textContent: Number(item.textContent),
+        snap: { textContent: 1 },
+        duration: 1.35,
+        ease: "power2.out",
+        immediateRender: false,
+        paused: true,
+      });
+      ScrollTrigger.create({
+        trigger: item,
+        start: "top 92%",
+        onEnter(trigger) {
+          trigger.kill();
+          countUp.play();
+        },
+      });
+    });
+
     gsap.utils.toArray<HTMLElement>("[data-mask]", root).forEach((item) => {
       const img = item.querySelector("img");
       if (!img) return;
@@ -56,9 +75,9 @@ export function setupPageMotion(root: HTMLElement) {
       ScrollTrigger.create({ trigger: item, animation: reveal, start: "top 94%" });
     });
 
-    const disposeHero = setupHero(root, lenis, ease);
+    const disposeHero = root.querySelector(".hero") ? setupHero(root, lenis, ease) : undefined;
     return () => {
-      disposeHero();
+      disposeHero?.();
       splits.forEach((split) => split.revert());
       root.removeEventListener("click", navigate);
       gsap.ticker.remove(tick);
@@ -84,7 +103,7 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
   }
 
   const preloading = window.scrollY < 5 && !window.location.hash && (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type !== "back_forward";
-  const mobile = window.matchMedia("(max-width: 767px)");
+  const portraitFrames = window.matchMedia("(max-width: 767px) and (max-aspect-ratio: 1/1)");
   const playhead = { frame: 0 };
   const progress = { value: 0 };
   let frames: Array<HTMLImageElement | undefined> = [];
@@ -134,7 +153,8 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
   function loadFrames() {
     const thisBatch = ++batch;
     frames = [];
-    const folder = mobile.matches ? "mobile" : "desktop";
+    const folder = portraitFrames.matches ? "mobile" : "desktop";
+    const version = portraitFrames.matches ? "portrait-hd" : "kitchen-assembly";
     const started = performance.now();
     let next = 0;
     let loaded = 0;
@@ -166,10 +186,10 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
 
       frame.onload = () => advance(true);
       frame.onerror = () => advance(false);
-      frame.src = `/hero/${folder}/f-${String(index + 1).padStart(3, "0")}.webp`;
+      frame.src = `/hero/${folder}/f-${String(index + 1).padStart(3, "0")}.webp?v=${version}`;
     }
 
-    for (let worker = 0; worker < (mobile.matches ? 5 : 7); worker++) takeNext();
+    for (let worker = 0; worker < (portraitFrames.matches ? 5 : 7); worker++) takeNext();
   }
 
   hero.dataset.motion = "true";
@@ -193,13 +213,13 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
   const preloadNearby = new IntersectionObserver(([entry]) => {
     if (!entry.isIntersecting) return;
     loadFrames();
-    mobile.addEventListener("change", loadFrames);
+    portraitFrames.addEventListener("change", loadFrames);
     preloadNearby.disconnect();
   }, { rootMargin: "35% 0px" });
 
   if (preloading) {
     loadFrames();
-    mobile.addEventListener("change", loadFrames);
+    portraitFrames.addEventListener("change", loadFrames);
   } else {
     preloadNearby.observe(hero);
   }
@@ -209,7 +229,7 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
     batch++;
     window.clearTimeout(endWait);
     preloadNearby.disconnect();
-    mobile.removeEventListener("change", loadFrames);
+    portraitFrames.removeEventListener("change", loadFrames);
     gsap.killTweensOf(progress);
     intro?.revert();
     loader.hidden = true;
