@@ -216,7 +216,7 @@ button { cursor: pointer; }
   .hero[data-motion], .motion-preflight .hero { height: 220svh; }
   .hero-scene { min-height: 500px; }
   .hero-inner { bottom: clamp(89px, 15svh, 132px); }
-  .hero-inner h1 { font-size: clamp(32px, 8vw, 57px); line-height: .95; }
+  .hero-inner h1 { font-size: clamp(28px, 8vw, 57px); line-height: .95; }
   .hero-inner .eyebrow { letter-spacing: .235em; }
   .hero-media::after { background: linear-gradient(180deg, color-mix(in srgb, var(--midnight-navy) 76%, transparent), transparent 27%), linear-gradient(0deg, color-mix(in srgb, var(--midnight-navy) 90%, transparent), color-mix(in srgb, var(--midnight-navy) 50%, transparent) 45%, transparent 80%); }
   .hero-media > img, .hero-canvas { object-position: 57% 55%; }
@@ -235,7 +235,11 @@ button { cursor: pointer; }
 }
 
 @media (max-height: 419px) and (orientation: landscape) {
-  .hero-scene { min-height: 340px; }
+  .hero-scene { min-height: 300px; }
+  .hero-inner { bottom: 72px; }
+  .hero-inner h1 { font-size: clamp(26px, min(6.2vw, 8.5svh), 46px); }
+  .hero-actions { inset-inline: var(--hero-gutter) auto; }
+  .hero-scroll { inset-inline: auto var(--hero-gutter); translate: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
