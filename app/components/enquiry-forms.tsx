@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import { contactError, contactRules } from "./contact-validation";
 import { company } from "../content";
 import { serviceGroups } from "../service-groups";
 import { Arrow } from "./ui";
@@ -17,7 +18,7 @@ type Field = {
   wide?: boolean;
   brief?: boolean;
 };
-const mobile = "[0-9]{10}";
+const mobile = "[6-9][0-9]{9}";
 const contactFields: Field[] = [
   { name: "username", label: "Name", autoComplete: "name" },
   { name: "phone", label: "Mobile Number", type: "tel", pattern: mobile, autoComplete: "tel-national" },
@@ -61,8 +62,14 @@ const forms = {
   career: { fields: careerFields, endpoint: "/form-handler-career.php", route: "/careers", submit: "Submit Application" },
 } as const;
 
-function FieldControl({ field }: { field: Field }) {
-  const props = { name: field.name, required: !field.optional, autoComplete: field.autoComplete };
+function FieldControl({ field, contact = false, error }: { field: Field; contact?: boolean; error?: string }) {
+  const rule = contact ? contactRules[field.name] : undefined;
+  const errorId = `contact-${field.name}-error`;
+  const props = {
+    name: field.name, required: !field.optional, autoComplete: field.autoComplete,
+    "aria-invalid": error ? true : undefined, "aria-describedby": error ? errorId : undefined,
+  };
+  const limits = { minLength: rule?.min, maxLength: rule?.max };
   return (
     <label className={`form-field${field.wide || field.type === "textarea" ? " form-field-wide" : ""}`}>
       <span>{field.label}{field.optional && <small> (optional)</small>}</span>
@@ -71,12 +78,13 @@ function FieldControl({ field }: { field: Field }) {
           <option value="" disabled={!field.optional}>Select {field.label.toLowerCase()}</option>
           {field.choices.map(option => <option key={option}>{option}</option>)}
         </select>
-      ) : field.type === "textarea" ? <textarea rows={4} {...props} /> : (
-        <input {...props} type={field.type || "text"} pattern={field.pattern}
-          title={field.pattern ? "Enter a 10-digit mobile number" : undefined}
+      ) : field.type === "textarea" ? <textarea rows={4} {...props} {...limits} /> : (
+        <input {...props} {...limits} type={field.type || "text"} pattern={field.pattern}
+          inputMode={field.type === "tel" ? "numeric" : undefined} title={rule?.hint}
           accept={field.type === "file" ? ".pdf,.doc,.docx" : undefined} />
       )}
       {field.type === "file" && <small>PDF, DOC or DOCX</small>}
+      {error && <small className="field-error" id={errorId} role="alert">{error}</small>}
     </label>
   );
 }
@@ -85,11 +93,66 @@ export default function EnquiryForm({ kind, showHostedForm = true, compact = fal
   const form = forms[kind];
   const fields = kind === "contact" && compact ? essentialContactFields : form.fields;
   const formElement = useRef<HTMLFormElement>(null);
-  const { submit, pending, feedback } = useNexnidSubmission();
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { submit, pending, feedback } = useNexnidSubmission(form.endpoint);
+
+  function validateField(event: FormEvent<HTMLFormElement>) {
+    const input = event.target;
+    if (kind !== "contact" || !(input instanceof HTMLInputElement || input instanceof HTMLTextAreaElement)) return;
+    const invalidPhone = input.name === "phone" && /[^0-9]|^[0-5]/.test(input.value);
+    if (event.type === "input" && !errors[input.name] && !invalidPhone) return;
+    const error = contactError(input.name, input.value);
+    input.setCustomValidity(error);
+    if (error !== (errors[input.name] || "")) setErrors(previous => ({ ...previous, [input.name]: error }));
+  }
+
+  function checkPaste(event: ClipboardEvent<HTMLFormElement>) {
+    const input = event.target;
+    if (kind !== "contact" || !(input instanceof HTMLInputElement) || input.name !== "phone") return;
+    // Avoid silently submitting the first ten digits of a longer pasted number.
+    const selected = (input.selectionEnd ?? 0) - (input.selectionStart ?? 0);
+    if (input.value.length - selected + event.clipboardData.getData("text").length > input.maxLength) {
+      event.preventDefault();
+      setErrors(previous => ({ ...previous, phone: contactRules.phone.hint }));
+    }
+  }
+
+  function send(event: FormEvent<HTMLFormElement>) {
+    const element = event.currentTarget;
+    if (kind === "contact") {
+      const invalid: Record<string, string> = {};
+      for (const field of fields) {
+        const control = element.elements.namedItem(field.name);
+        if (!(control instanceof HTMLInputElement || control instanceof HTMLTextAreaElement || control instanceof HTMLSelectElement)) {
+          invalid[field.name] = "Reload the form and try again.";
+          continue;
+        }
+        const value = control.value.trim().normalize("NFC");
+        const error = field.choices
+          ? (value && !field.choices.includes(value) ? "Choose a listed option." : "")
+          : contactError(field.name, control.value);
+        control.setCustomValidity(error);
+        if (error) invalid[field.name] = error;
+        else control.value = value;
+      }
+      setErrors(invalid);
+      const first = Object.keys(invalid)[0];
+      if (first) {
+        event.preventDefault();
+        const input = element.elements.namedItem(first);
+        if (input instanceof HTMLElement) input.focus();
+        return;
+      }
+    }
+    submit(event);
+  }
 
   useEffect(() => {
     const element = formElement.current;
-    if (kind !== "contact" || compact || !element) return;
+    if (kind !== "contact" || !element) return;
+    // Keep native constraints until the accessible inline validation is hydrated.
+    element.noValidate = true;
+    if (compact) return;
 
     function includeBrief({ formData }: FormDataEvent) {
       const details = contactBriefFields.flatMap(({ name, label }) => {
@@ -105,17 +168,18 @@ export default function EnquiryForm({ kind, showHostedForm = true, compact = fal
   }, [kind, compact]);
 
   return (
-    <form ref={formElement} className="site-form" action={company.url + form.endpoint} method="post" encType="multipart/form-data" onSubmit={submit}>
+    <form ref={formElement} className="site-form" action={company.url + form.endpoint} method="post" encType="multipart/form-data"
+      onSubmit={send} onBlur={validateField} onInput={validateField} onPaste={checkPaste}>
       <input type="hidden" name="form_type" value={kind} />
       {kind === "referral" ? (
         <>
           <fieldset><legend>Your information</legend><div className="form-grid">{form.fields.slice(0, 3).map(field => <FieldControl field={field} key={field.name} />)}</div></fieldset>
           <fieldset><legend>Friend’s information</legend><div className="form-grid">{form.fields.slice(3).map(field => <FieldControl field={field} key={field.name} />)}</div></fieldset>
         </>
-      ) : <div className="form-grid">{fields.map(field => <FieldControl field={field} key={field.name} />)}</div>}
+      ) : <div className="form-grid">{fields.map(field => <FieldControl field={field} key={field.name} contact={kind === "contact"} error={errors[field.name]} />)}</div>}
       <div className="form-actions">
         <button type="submit" className="action" disabled={pending}>{pending ? "Sending…" : form.submit} <Arrow /></button>
-        {showHostedForm && <a href={company.url + form.route}>Use Nexnid’s hosted form</a>}
+        {(showHostedForm || feedback?.error) && <a href={company.url + form.route}>Use Nexnid’s hosted form</a>}
       </div>
       <SubmissionFeedback feedback={feedback} />
     </form>

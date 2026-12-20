@@ -191,7 +191,7 @@
 .portfolio-arrow-next { right: clamp(8px, 2.3vw, 44px); background: var(--royal-blue); color: var(--ice-white); }
 .portfolio-arrow:is(:hover, :focus-visible) { background: var(--deep-navy); color: var(--ice-white); }
 .portfolio-pagination { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; padding-top: 9px; }
-.portfolio-pagination button { display: grid; place-items: center; width: clamp(29px, 3.2vw, 45px); min-height: 36px; }
+.portfolio-pagination button { display: grid; place-items: center; width: min(12%, 44px); min-height: 44px; }
 .portfolio-dot::before { content: ""; width: 55%; height: 5px; border-radius: 10px; background: var(--silver); transition: width .2s ease, background-color .2s ease; }
 .portfolio-dot[aria-current='true']::before { width: 84%; background: var(--royal-blue); }
 .portfolio-play { color: var(--royal-blue); font-size: 13px; font-weight: 750; }
@@ -209,7 +209,6 @@
   .portfolio-arrow { top: 12px; width: 44px; translate: none; }
   .portfolio-arrow-previous { left: calc((100% - var(--portfolio-width)) / 2 + 10px); }
   .portfolio-arrow-next { right: calc((100% - var(--portfolio-width)) / 2 + 10px); }
-  .portfolio-pagination button { width: min(12%, 44px); min-height: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-feature-content[data-direction] { animation: none; }
@@ -279,13 +278,14 @@
 .studio-testimonial-bottom { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-top: 1px solid var(--studio-divider); margin-top: 40px; padding-top: 32px; }
 .studio-testimonial-bottom p { max-width: 26ch; }
 .studio-slider-buttons { display: flex; align-items: center; gap: 9px; }
-.studio-slider-buttons button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--control-line); background: var(--ice-white); color: var(--royal-blue); transition: background-color .3s ease-in-out, color .3s ease-in-out; }
+.studio-slider-buttons button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--control-line); background: var(--ice-white); color: var(--royal-blue); transition: background-color .3s ease-in-out, color .3s ease-in-out; }
 .studio-slider-buttons button:is(:hover, :focus-visible) { background: var(--royal-blue); color: var(--ice-white); }
 
 .studio-journal::before { mask: url('/studio-decor/section-bg-shape-2.webp') center top / contain no-repeat; }
 .studio-post .studio-photo { aspect-ratio: 1 / .85; margin-bottom: 20px; }
 .studio-post h3 { margin-bottom: 14px; }
 .studio-post button { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; color: var(--royal-blue); }
+.studio-post button, .studio-article-header button { min-height: 44px; }
 .studio-post button .arrow { transition: transform .3s ease-in-out; }
 .studio-post button:hover .arrow { transform: translateX(4px); }
 .studio-article-dialog { position: fixed; inset: 0; width: min(690px, calc(100% - 30px)); max-height: calc(100% - 40px); margin: auto; padding: clamp(24px, 4vw, 48px); background: var(--ice-white); color: var(--midnight-navy); box-shadow: 0 0 0 1px var(--dark-line), var(--navy-shadow); overflow-y: auto; }
@@ -378,8 +378,6 @@ body:has(.studio-article-dialog[open]) { overflow: hidden; }
   .studio-testimonial-slider blockquote { font-size: 18px; line-height: 1.55; }
   .studio-testimonial-author { margin-top: 22px; }
   .studio-testimonial-bottom { margin-top: 26px; padding-top: 22px; }
-  .studio-slider-buttons button { width: 44px; height: 44px; }
-  .studio-post button, .studio-article-header button { min-height: 44px; }
   .studio-article-dialog { max-height: calc(100dvh - 28px); padding: 18px; overscroll-behavior: contain; }
   .studio-footer { padding-top: 40px; }
   .studio-footer-top { padding-bottom: 25px; }
@@ -439,8 +437,6 @@ body:has(.studio-article-dialog[open]) { overflow: hidden; }
   .studio-mosaic > div:last-child .studio-photo { height: clamp(95px, 20vw, 166px); }
   .studio-testimonial-photo { aspect-ratio: auto; }
   .studio-testimonial-content { padding: 28px 18px; }
-  .portfolio-pagination button, .studio-slider-buttons button { width: 44px; min-height: 44px; }
-  .studio-post button, .studio-article-header button { min-height: 44px; }
   .studio-journal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .studio-post + .studio-post { padding-top: 0; border-top: 0; }
 }

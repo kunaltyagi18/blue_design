@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { demoEnquiryHref, services } from "../content";
 import { homeServiceImages } from "../home-media";
 import { Photo } from "./photo";
+import { useSlideshow } from "./use-slideshow";
 import { Action, Arrow, Heading } from "./ui";
 
 const featuredServices = services.slice(0, 3).map(service => ({
@@ -31,9 +32,8 @@ function shiftCards(track: HTMLDivElement, direction: 1 | -1) {
 
 export default function ServiceShowcase() {
   const track = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(false);
+  const { canPlay, reducedMotion } = useSlideshow(track, .55);
   const [paused, setPaused] = useState(false);
-  const [reduceMotion, setReduceMotion] = useState(false);
 
   useLayoutEffect(() => {
     const element = track.current;
@@ -65,26 +65,13 @@ export default function ServiceShowcase() {
   }, []);
 
   useEffect(() => {
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const updateMotion = () => setReduceMotion(motion.matches);
-    updateMotion();
-    motion.addEventListener("change", updateMotion);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.55), { threshold: 0.55 });
-    if (track.current) observer.observe(track.current);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", updateMotion);
-    };
-  }, []);
-
-  useEffect(() => {
     const element = track.current;
-    if (!element || !inView || paused || reduceMotion) return;
+    if (!element || !canPlay || paused) return;
     const timer = window.setInterval(() => {
       if (!document.hidden && !element.matches(":hover, :focus-within")) shiftCards(element, 1);
     }, 5400);
     return () => window.clearInterval(timer);
-  }, [inView, paused, reduceMotion]);
+  }, [canPlay, paused]);
 
   function navigate(direction: 1 | -1) {
     setPaused(true);
@@ -115,7 +102,7 @@ export default function ServiceShowcase() {
           </div>
           <div className="studio-service-controls">
             <button type="button" aria-label="Previous service" aria-controls="service-card-track" onClick={() => navigate(-1)}><Arrow direction="left" /></button>
-            {!reduceMotion && <button type="button" className="studio-service-play" aria-label={paused ? "Play services slideshow" : "Pause services slideshow"} aria-controls="service-card-track" onClick={() => setPaused(!paused)}>
+            {!reducedMotion && <button type="button" className="studio-service-play" aria-label={paused ? "Play services slideshow" : "Pause services slideshow"} aria-controls="service-card-track" onClick={() => setPaused(!paused)}>
               <span aria-hidden="true">{paused ? "▶" : "Ⅱ"}</span>
             </button>}
             <button type="button" aria-label="Next service" aria-controls="service-card-track" onClick={() => navigate(1)}><Arrow /></button>

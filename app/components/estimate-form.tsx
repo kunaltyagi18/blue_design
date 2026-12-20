@@ -30,7 +30,8 @@ export default function EstimateForm({ kitchen = false }: { kitchen?: boolean })
   const heading = useRef<HTMLHeadingElement>(null);
   const steps = kitchen ? ["Layout", "Dimensions", "Package", "Your Details"] : ["BHK Type", "Select Rooms", "Package", "Your Details"];
   const path = kitchen ? "/estimate-kitchen" : "/estimate";
-  const submission = useNexnidSubmission(() => {
+  const endpoint = kitchen ? "/form-handler-estimate-kitchen.php" : "/form-handler-estimate.php";
+  const submission = useNexnidSubmission(endpoint, () => {
     setLayout("");
     changeStep(0);
   });
@@ -61,7 +62,7 @@ export default function EstimateForm({ kitchen = false }: { kitchen?: boolean })
   }
 
   return (
-    <form className="site-form estimate-form" method="post" action={company.url + (kitchen ? "/form-handler-estimate-kitchen.php" : "/form-handler-estimate.php")}
+    <form className="site-form estimate-form" method="post" action={company.url + endpoint}
       encType="multipart/form-data" ref={form} onSubmit={submit}>
       <input type="hidden" name="service_type" value={kitchen ? "Kitchen" : "Full Interior"} />
       <ol className="estimate-steps" aria-label="Estimate progress">

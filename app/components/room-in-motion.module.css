@@ -1,0 +1,167 @@
+.section {
+  position: relative;
+  isolation: isolate;
+  background: var(--ice-white);
+  --room-padding: clamp(16px, 3svh, 32px);
+  padding-block: var(--room-padding);
+}
+
+/* Clip the viewport-fixed drawing to this section without clipping the sticky room. */
+.sketch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  clip-path: inset(0);
+  pointer-events: none;
+}
+
+.sketch::before,
+.sketch::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+}
+
+.sketch::before {
+  background: radial-gradient(ellipse at 74% 8%, var(--surface-tint), transparent 65%);
+}
+
+.sketch::after {
+  background: var(--deep-navy);
+  mask: url("/media/home/room-sketch.svg") center / max(1500px, 100%) auto;
+  opacity: .15;
+}
+
+.heading {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 360px);
+  align-items: end;
+  gap: 16px 32px;
+  margin-bottom: 25px;
+}
+
+.hint { display: none; color: var(--deep-navy); }
+
+.track {
+  --room-height: clamp(300px, 76svh, 760px);
+  --scroll-length: clamp(520px, 100svh, 850px);
+  --peek: clamp(32px, 6svh, 64px);
+}
+
+.stage {
+  position: relative;
+  isolation: isolate;
+  height: var(--room-height);
+  overflow: hidden;
+  border: 1px solid var(--dark-line);
+  border-radius: clamp(12px, 1.5vw, 24px);
+  background:
+    radial-gradient(ellipse at 50% 48%, color-mix(in srgb, var(--royal-blue) 28%, var(--deep-navy)), transparent 65%),
+    var(--navy-gradient);
+  box-shadow: var(--navy-shadow);
+}
+
+.poster { object-fit: cover; }
+.canvas { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; }
+
+.sequence {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 72px clamp(12px, 3vw, 34px) clamp(11px, 2vw, 24px);
+  background: linear-gradient(transparent, rgb(7 20 38 / 88%));
+  display: none;
+  color: var(--silver);
+  pointer-events: none;
+}
+
+.sequence ol {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 6px;
+  text-align: center;
+}
+
+.sequence li {
+  font-size: clamp(10px, 1.1vw, 13px);
+  font-weight: 650;
+  letter-spacing: .06em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.sequence [aria-current] { color: var(--light-blue); }
+.progress, .progress > span { display: block; height: 3px; border-radius: 10px; }
+.progress { background: var(--dark-line); }
+.progress > span { transform: scaleX(0); transform-origin: left; background: var(--light-blue); }
+
+/* Keep the real portfolio and process edges visible without duplicating either. */
+@media (prefers-reduced-motion: no-preference) {
+  .track:not([data-static])::after {
+    content: "";
+    display: block;
+    height: var(--scroll-length);
+  }
+  .track:not([data-static]) .panel {
+    position: sticky;
+    top: calc(var(--peek) - var(--gallery-height));
+  }
+  /* Keep glyphs on the same device pixels during fractional touch scrolling.
+     Sticky handles entry and exit, while the fixed panel owns the animation. */
+  .track[data-pinned]::before {
+    content: "";
+    display: block;
+    height: var(--panel-height);
+  }
+  .track[data-pinned] .panel {
+    position: fixed;
+    inset-inline: 0;
+  }
+  .track:not([data-static]) .section { scroll-margin-top: var(--peek); }
+  .track:not([data-static]) .hint { display: block; }
+  .track:not([data-static]) .content {
+    max-height: calc(100svh - 2 * var(--peek) - 2 * var(--room-padding));
+    display: flex;
+    flex-direction: column;
+  }
+  .heading { flex: none; }
+  .stage { min-height: 0; }
+  .track .panel :global(.portfolio-showcase) { padding-bottom: 6px; }
+  .track .panel :global(.studio-process-band) { padding-top: clamp(14px, 3svh, 32px); }
+  /* Native fragment navigation measures the process anchor before the pin. */
+  .track:not([data-static]) :global(#process) { scroll-margin-top: calc(18px - var(--scroll-length)); }
+}
+@media (scripting: none) {
+  .track:not([data-static]) :global(#process) { scroll-margin-top: 18px; }
+  .track:not([data-static])::after, .track:not([data-static]) .hint { display: none; }
+  .track:not([data-static]) .content { max-height: none; }
+}
+.section[data-animated] .sequence { display: block; }
+.section[data-animated] .canvas { visibility: visible; }
+.section[data-animated] .poster { display: none; }
+
+@media (max-width: 700px) {
+  .sketch::after { mask-size: 1120px auto; opacity: .12; }
+  .heading { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 17px; }
+  .hint { font-size: 14px; line-height: 1.45; }
+  .track {
+    --room-height: min(480px, 98vw, 70svh);
+    --scroll-length: clamp(480px, 80svh, 680px);
+    --peek: clamp(34px, 12svh, 120px);
+  }
+}
+
+@media (max-width: 370px) {
+  .sequence { padding-inline: 6px; }
+  .sequence li { font-size: 9px; letter-spacing: 0; }
+}
+
+@media (max-height: 460px) and (orientation: landscape) {
+  .track { --room-height: 76svh; --scroll-length: 440px; --peek: 5svh; }
+  .section { --room-padding: 10px; }
+  .heading { grid-template-columns: 1.2fr 1fr; gap: 12px; margin-bottom: 10px; }
+  .section .heading :global(.eyebrow) { margin-bottom: 3px; font-size: 12px; }
+  .section .heading :global(.section-title) { font-size: clamp(18px, 3.2vw, 26px); }
+  .hint { font-size: 12px; line-height: 1.3; }
+  .sequence { padding-block: 28px 8px; }
+}

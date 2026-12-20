@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="3000" viewBox="0 0 1800 3000">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6">
+      <path d="M0 6L6 0" stroke="black" stroke-width=".85"/>
+    </pattern>
+    <g id="plant">
+      <circle r="20"/>
+      <circle r="14" stroke-width=".6"/>
+      <path d="M0 0Q-18-13-9-32Q3-27 0 0Q5-24 22-22Q24-7 0 0Q23-9 32 6Q17 18 0 0Q20 11 12 30Q-3 22 0 0Q-4 23-24 24Q-23 7 0 0Q-15 11-33-5Q-20-15 0 0Z"/>
+    </g>
+    <g id="chair">
+      <rect width="47" height="45" rx="12"/>
+      <path d="M2 24Q23 32 45 24M3 18Q23 26 44 18M8 28V42M39 28V42"/>
+    </g>
+    <g id="seat">
+      <rect width="94" height="84" rx="10"/>
+      <rect x="4" y="3" width="86" height="18" rx="7"/>
+      <path d="M7 23V76Q47 82 87 76V23"/>
+    </g>
+    <g id="bed">
+      <rect width="192" height="222" rx="3"/>
+      <rect x="7" y="7" width="178" height="208" rx="6"/>
+      <rect x="19" y="15" width="72" height="42" rx="8" transform="rotate(-4 55 36)"/>
+      <rect x="101" y="15" width="72" height="42" rx="8" transform="rotate(5 137 36)"/>
+      <path d="M7 66H185M7 78H159L185 98M159 78L141 118L185 98M7 207H185"/>
+      <path d="M-56 0H-6V48H-56ZM198 0H248V48H198Z"/>
+      <circle cx="-31" cy="24" r="14"/>
+      <circle cx="223" cy="24" r="14"/>
+    </g>
+    <g id="tick" stroke-width="2">
+      <path d="M-5 5L5-5"/>
+    </g>
+    <pattern id="plan" width="1200" height="900" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)">
+      <g fill="none" stroke="black" stroke-width="1.25" stroke-linejoin="round">
+        <!-- Wall sections and openings -->
+        <g fill="url(#hatch)" stroke-width="1.75">
+          <path d="M64 176V64H192V78H78V176ZM64 425V339H78V411H298V425ZM64 537V501H78V537ZM64 736V836H221V822H78V736Z"/>
+          <path d="M376 64H622V78H457V326H445V78H376ZM445 403V450H457V403ZM445 542V822H391V836H632V822H457V542Z"/>
+          <path d="M750 64H969V78H769V415H756V78H750ZM756 497V589H769V497ZM756 667V822H711V836H882V822H769V667Z"/>
+          <path d="M1047 64H1136V292H1122V78H1047ZM1136 468V567H957V554H1122V468ZM769 554H874V567H769ZM1136 657V836H1052V822H1122V657Z"/>
+        </g>
+        <g stroke-width=".85">
+          <path d="M192 66H376M192 71H376M192 76H376M622 66H750M622 71H750M622 76H750M969 68H1047M969 74H1047M66 176V339M71 176V339M76 176V339M66 537V736M71 537V736M76 537V736M223 825H391M223 831H391M882 825H1052M882 831H1052M1125 292V468M1132 292V468"/>
+          <path d="M71 218H76M64 257H78M64 634H78M272 64V78M1122 358H1136M1122 410H1136M970 822V836M305 822V836"/>
+        </g>
+        <path d="M445 326H368V330H445M368 326A77 77 0 0 0 445 403M457 542H549V538H457M549 542A92 92 0 0 0 457 450M769 415H851V419H769M851 415A82 82 0 0 1 769 497M874 567V650H878V567M874 650A83 83 0 0 0 957 567M632 822V743H636V822M632 743A79 79 0 0 1 711 822M1122 657H1032V653H1122M1032 657A90 90 0 0 1 1122 567"/>
+        <!-- Sleeping and living areas -->
+        <use href="#bed" x="157" y="87"/>
+        <use href="#plant" x="118" y="365"/>
+        <path d="M168 411V354H342V411M168 354L226 411V354L168 411M226 354L284 411V354L226 411M284 354L342 411V354L284 411" stroke-width=".85"/>
+        <use href="#plant" x="117" y="466"/>
+        <use href="#plant" x="405" y="777"/>
+        <rect x="101" y="506" width="284" height="232" rx="2" stroke-dasharray="5 4"/>
+        <rect x="147" y="434" width="289" height="92" rx="8"/>
+        <use href="#seat" x="151" y="438"/>
+        <use href="#seat" x="245" y="438"/>
+        <use href="#seat" x="339" y="438"/>
+        <use href="#seat" transform="translate(432 527) rotate(90)"/>
+        <use href="#seat" transform="translate(432 621) rotate(90)"/>
+        <circle cx="256" cy="621" r="57"/>
+        <circle cx="256" cy="621" r="53"/>
+        <circle cx="303" cy="678" r="29"/>
+        <rect x="224" y="592" width="29" height="40" transform="rotate(22 238 612)"/>
+        <use href="#seat" transform="translate(93 678) rotate(-106)"/>
+        <path d="M153 821V785H355V821M179 801H322V806H179Z"/>
+        <!-- Stair with landing, kitchen island and dining -->
+        <path d="M482 78V358H730V78M482 159H730M601 159V358H611V159M541 326V116H668V326M661 313L668 326L675 313"/>
+        <path d="M482 177H601M482 195H601M482 213H601M482 231H601M482 249H601M482 267H601M482 285H601M482 303H601M482 321H601M482 339H601M611 177H730M611 195H730M611 213H730M611 231H730M611 249H730M611 267H730M611 285H730M611 303H730M611 321H730M611 339H730" stroke-width=".85"/>
+        <rect x="534" y="563" width="147" height="103" rx="42"/>
+        <use href="#chair" x="548" y="519"/>
+        <use href="#chair" x="616" y="519"/>
+        <use href="#chair" transform="translate(595 710) rotate(180)"/>
+        <use href="#chair" transform="translate(663 710) rotate(180)"/>
+        <use href="#chair" transform="translate(490 638) rotate(-90)"/>
+        <use href="#chair" transform="translate(725 591) rotate(90)"/>
+        <path d="M770 144H1057V359H1122M1057 78V144M1057 221H1122M1057 291H1122"/>
+        <rect x="807" y="91" width="99" height="42" rx="5"/>
+        <rect x="811" y="95" width="57" height="34" rx="4"/>
+        <path d="M877 99V125M883 99V125M889 99V125M895 99V125M901 99V125"/>
+        <rect x="851" y="236" width="97" height="212" rx="3"/>
+        <path d="M927 236V448M864 277H913V349H864Z"/>
+        <circle cx="877" cy="295" r="9"/><circle cx="900" cy="295" r="7"/>
+        <circle cx="877" cy="330" r="8"/><circle cx="900" cy="330" r="11"/>
+        <use href="#chair" transform="translate(990 250) rotate(90)"/>
+        <use href="#chair" transform="translate(990 319) rotate(90)"/>
+        <use href="#chair" transform="translate(990 388) rotate(90)"/>
+        <use href="#plant" x="1080" y="515"/>
+        <use href="#bed" transform="translate(1114 808) rotate(-90) scale(.72)"/>
+        <use href="#plant" x="816" y="777"/>
+        <!-- Dimension strings and construction lines -->
+        <g stroke-width=".8">
+          <path d="M42 30H1157M64 15V61M451 15V61M762 15V61M1136 15V61M24 46V853M13 64H59M13 418H59M13 836H59M42 869H1157M64 842V884M451 842V884M762 842V884M1136 842V884M1170 46V854M1141 64H1189M1141 561H1189M1141 836H1189"/>
+          <path d="M451 0V900M762 0V900M0 418H1200M0 71H1200M0 829H1200M71 0V900M1129 0V900" stroke-dasharray="24 7 3 7" opacity=".55"/>
+        </g>
+        <use href="#tick" x="64" y="30"/><use href="#tick" x="451" y="30"/><use href="#tick" x="762" y="30"/><use href="#tick" x="1136" y="30"/>
+        <use href="#tick" x="64" y="869"/><use href="#tick" x="451" y="869"/><use href="#tick" x="762" y="869"/><use href="#tick" x="1136" y="869"/>
+        <use href="#tick" x="24" y="64"/><use href="#tick" x="24" y="418"/><use href="#tick" x="24" y="836"/>
+        <use href="#tick" x="1170" y="64"/><use href="#tick" x="1170" y="561"/><use href="#tick" x="1170" y="836"/>
+      </g>
+    </pattern>
+  </defs>
+  <path fill="url(#plan)" d="M0 0H1800V3000H0Z"/>
+</svg>

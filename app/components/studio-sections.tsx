@@ -10,8 +10,10 @@ import { Action, Arrow, Heading } from "./ui";
 import FaqList from "./faq-list";
 import InteriorPackages from "./interior-packages";
 import ProjectGallery from "./project-gallery";
+import RoomInMotion from "./room-in-motion";
 import ServiceShowcase from "./service-showcase";
 import SiteFooter from "./site-footer";
+import { useSlideshow } from "./use-slideshow";
 
 function StatisticValue({ value, suffix }: { value: number; suffix?: string }) {
   return (
@@ -174,24 +176,17 @@ function Testimonials() {
   const direction = useRef(0);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [inView, setInView] = useState(false);
+  const { canPlay } = useSlideshow(section, .3);
   const slide = testimonials[active];
 
   useEffect(() => {
-    if (!section.current) return;
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.3 });
-    observer.observe(section.current);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    if (!inView || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!canPlay || paused) return;
     const timer = window.setInterval(() => {
       direction.current = 1;
       setActive((index) => (index + 1) % testimonials.length);
     }, 6500);
     return () => window.clearInterval(timer);
-  }, [inView, paused]);
+  }, [canPlay, paused]);
 
   useEffect(() => {
     if (!quote.current || direction.current === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -258,8 +253,7 @@ export default function StudioSections() {
         <AboutSection />
         <WhyChooseUs />
         <ServiceShowcase />
-        <ProjectGallery featured />
-        <ProcessSection />
+        <RoomInMotion before={<ProjectGallery featured />} after={<ProcessSection />} />
         <ApproachSection />
         <Statistics />
         <Testimonials />

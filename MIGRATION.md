@@ -2,7 +2,7 @@
 
 ## Single-page demo
 
-The demo publishes Home with section navigation and the Contact section. The earlier route files live in underscore-prefixed folders under `app` for reuse after the demo.
+The demo publishes Home with section navigation and the Contact section. Static directory aliases for the main navigation, FAQ, process and estimate links lead to fixed sections on Home. The earlier route files live in underscore-prefixed folders under `app` for reuse after the demo.
 
 ## Source coverage
 
@@ -40,7 +40,7 @@ Each prompt kept the main subject near the center and right for the curved left 
 
 ## Form routing and launch
 
-The forms use the published field names and Nexnid handlers. Both calculators request a tailored quote and show no fabricated estimate. The source’s WhatsApp consultation link and hosted-form fallback are available.
+The forms use the published field names and Nexnid handlers. The browser posts directly to the configured HTTPS handler, rejects redirects and expects a JSON success response. A staging origin requires CORS permission from the PHP host to read the response. If confirmation fails, check delivery before resubmitting. The PHP handlers sit outside this static export and must independently validate fields, enforce request limits and handle spam prevention.
 
 Browser checks can validate required fields, multistep choices, request method, payload and destination without generating live leads. A designated test submission through each production handler is needed to confirm delivery and any email or CRM routing. If this build replaces the original site, keep its PHP handlers and configure redirects from the original .php and .html page aliases to the corresponding routes. On the current host, the original hosted forms provide a fallback until the production handover is complete.
 
@@ -48,7 +48,7 @@ Browser checks can validate required fields, multistep choices, request method, 
 
 - Production static export and TypeScript compilation passed.
 - Browser-tested all 11 pages at 320, 390, 820, 1090 and 1440 CSS pixels, including internal navigation, calculator dropdown, mobile menu, filters, dialogs, testimonials and FAQ accordions.
-- Verified hero assembly and reverse scroll on desktop and mobile. The approved poster and 120 frame files match byte for byte.
+- The two 60-step hero sequences share identical frames within each orientation. The desktop sequence uses 56 unique WebPs and the mobile sequence uses 54.
 - Validated and intercepted contact, career, referral, full estimate and kitchen estimate form submissions. Mocked the canonical-domain form’s error, retry and receipt responses.
 
 ## Home demo image refresh

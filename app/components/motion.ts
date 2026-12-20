@@ -17,14 +17,19 @@ export function setupPageMotion(root: HTMLElement) {
 
     function navigate(event: MouseEvent) {
       if (event.defaultPrevented || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !(event.target instanceof Element)) return;
-      const hash = event.target.closest("a")?.getAttribute("href");
-      const target = hash?.startsWith("#") && document.getElementById(hash.slice(1));
-      if (!hash || !target) return;
+      const link = event.target.closest("a");
+      const hash = link?.getAttribute("href");
+      if (!hash?.startsWith("#") || link?.target || link?.hasAttribute("download")) return;
+      const target = document.getElementById(hash.slice(1));
+      if (!target || !root.contains(target)) return;
       event.preventDefault();
       if (window.location.hash !== hash) window.history.pushState(null, "", hash);
-      lenis.scrollTo(target, { onComplete: () => {
-        if (event.detail === 0) target.focus({ preventScroll: true });
-      } });
+      // Remove any current sticky displacement before applying scroll margins.
+      const panel = target.closest<HTMLElement>("[data-room-pin]");
+      const offset = panel?.parentElement
+        ? panel.parentElement.getBoundingClientRect().top - panel.getBoundingClientRect().top
+        : 0;
+      lenis.scrollTo(target, { offset, duration: 1.05, onComplete: () => target.focus({ preventScroll: true }) });
     }
 
     root.addEventListener("click", navigate);
@@ -90,6 +95,17 @@ export function setupPageMotion(root: HTMLElement) {
 
 const frameCount = 60;
 
+// Identical WebPs occupy multiple positions in the original 60-frame timeline.
+function frameRuns(portrait: boolean) {
+  const runs = [];
+  for (let index = 0; index < frameCount;) {
+    const count = index === 0 ? 2 : index === 56 ? 4 : portrait && index === 47 ? 3 : 1;
+    runs.push({ index, count });
+    index += count;
+  }
+  return runs;
+}
+
 function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
   const hero = root.querySelector<HTMLElement>(".hero")!;
   const loader = hero.querySelector<HTMLElement>(".loader")!;
@@ -111,9 +127,11 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
   let drawn: HTMLImageElement | undefined;
   let ready = !preloading;
   let intro: gsap.core.Timeline | undefined;
+  let resumeFrames: (() => void) | undefined;
 
   function draw() {
     const target = Math.round(playhead.frame);
+    if (target > 0) resumeFrames?.();
     let image = frames[target];
     for (let distance = 1; !image && distance < frameCount; distance++) {
       image = frames[target - distance] ?? frames[target + distance];
@@ -155,28 +173,42 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
     frames = [];
     const folder = portraitFrames.matches ? "mobile" : "desktop";
     const version = portraitFrames.matches ? "portrait-hd" : "kitchen-assembly";
+    // Load the opening poses and spaced keyframes first. Fill the gaps only
+    // when playback starts, prioritising the current position during fast scroll.
+    const runs = frameRuns(portraitFrames.matches);
+    const initial = runs.filter(({ index }) => index < 10 || index % 6 === 0 || index === 56);
+    const deferred = runs.filter(run => !initial.includes(run));
+    const workers = portraitFrames.matches ? 5 : 7;
     const started = performance.now();
-    let next = 0;
-    let loaded = 0;
-    let failures = 0;
+    const initialCount = initial.length;
+    let completed = 0;
+    let running = 0;
+    let playing = playhead.frame > 0;
 
     function takeNext() {
-      if (thisBatch !== batch || next >= frameCount) return;
-      const index = next++;
+      if (thisBatch !== batch || running >= workers) return;
+      const opening = initial.length > 0;
+      if (!opening && (!playing || !deferred.length)) return;
+      if (!opening) {
+        const target = playhead.frame;
+        deferred.sort((a, b) => Math.abs(a.index - target) - Math.abs(b.index - target));
+      }
+      const { index, count } = (opening ? initial : deferred).shift()!;
+      running++;
       const frame = new Image();
+      frame.decoding = "async";
 
       function advance(success: boolean) {
         if (thisBatch !== batch) return;
+        running--;
         if (success) {
-          frames[index] = frame;
-          loaded++;
+          for (let offset = 0; offset < count; offset++) frames[index + offset] = frame;
           draw();
-        } else {
-          failures++;
         }
-        if (!ready) {
-          gsap.to(progress, { value: Math.min(98, 7 + loaded / frameCount * 94), duration: 0.2, overwrite: true, onUpdate: displayPercent });
-          if (loaded + failures === frameCount) {
+        if (!ready && opening) {
+          completed++;
+          gsap.to(progress, { value: Math.min(98, 7 + completed / initialCount * 94), duration: 0.2, overwrite: true, onUpdate: displayPercent });
+          if (completed === initialCount) {
             window.clearTimeout(endWait);
             endWait = window.setTimeout(begin, Math.max(0, 980 - (performance.now() - started)));
           }
@@ -189,7 +221,15 @@ function setupHero(root: HTMLElement, lenis: Lenis, ease: gsap.EaseFunction) {
       frame.src = `/hero/${folder}/f-${String(index + 1).padStart(3, "0")}.webp?v=${version}`;
     }
 
-    for (let worker = 0; worker < (portraitFrames.matches ? 5 : 7); worker++) takeNext();
+    function startWorkers() {
+      for (let worker = 0; worker < workers; worker++) takeNext();
+    }
+    resumeFrames = () => {
+      resumeFrames = undefined;
+      playing = true;
+      startWorkers();
+    };
+    startWorkers();
   }
 
   hero.dataset.motion = "true";

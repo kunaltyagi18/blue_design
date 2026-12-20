@@ -17,6 +17,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        <meta httpEquiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action https://nexnid.com/form-handler.php https://nexnid.com/form-handler-career.php https://nexnid.com/form-handler-estimate.php https://nexnid.com/form-handler-estimate-kitchen.php" />
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <script dangerouslySetInnerHTML={{ __html: `(() => {
           if (!matchMedia('(prefers-reduced-motion: no-preference)').matches) return;
           const classes = document.documentElement.classList;

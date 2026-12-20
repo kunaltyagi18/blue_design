@@ -9,6 +9,7 @@ import { flushSync } from "react-dom";
 import { categories, projects, type Category } from "../content";
 import { homeProjectImages } from "../home-media";
 import { Photo } from "./photo";
+import { useSlideshow } from "./use-slideshow";
 import { Arrow, Heading } from "./ui";
 
 type Project = (typeof projects)[number];
@@ -27,9 +28,8 @@ function ProjectCarousel({ collection, onOpen, paused, onToggle, dialogOpen }: {
   const [index, setIndex] = useState(0);
   const [direction, setDirection] = useState<"next" | "previous">();
   const [announcement, setAnnouncement] = useState("");
-  const [inView, setInView] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
   const carousel = useRef<HTMLDivElement>(null);
+  const { reducedMotion, canPlay } = useSlideshow(carousel, .5);
   const stage = useRef<HTMLDivElement>(null);
   const touchStart = useRef<number | null>(null);
   const swiped = useRef(false);
@@ -40,21 +40,7 @@ function ProjectCarousel({ collection, onOpen, paused, onToggle, dialogOpen }: {
   const next = collection[(index + 1) % count];
 
   useEffect(() => {
-    if (!multi || !carousel.current) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const syncMotion = () => setReducedMotion(motion.matches);
-    syncMotion();
-    motion.addEventListener("change", syncMotion);
-    const observer = new IntersectionObserver(([entry]) => setInView(entry.intersectionRatio >= 0.5), { threshold: 0.5 });
-    observer.observe(carousel.current);
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", syncMotion);
-    };
-  }, [multi]);
-
-  useEffect(() => {
-    if (!multi || !inView || paused || reducedMotion || dialogOpen) return;
+    if (!multi || !canPlay || paused || dialogOpen) return;
     const timer = window.setInterval(() => {
       const hovered = window.matchMedia("(hover: hover)").matches && stage.current?.matches(":hover");
       if (document.hidden || hovered || stage.current?.matches(":focus-within")) return;
@@ -62,7 +48,7 @@ function ProjectCarousel({ collection, onOpen, paused, onToggle, dialogOpen }: {
       setIndex(current => (current + 1) % count);
     }, 5400);
     return () => window.clearInterval(timer);
-  }, [count, dialogOpen, index, inView, multi, paused, reducedMotion]);
+  }, [count, dialogOpen, index, canPlay, multi, paused]);
 
   function select(position: number, movement: "next" | "previous") {
     setDirection(movement);

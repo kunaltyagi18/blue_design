@@ -18,15 +18,6 @@ export const consultationUrl = whatsapp("Hi, I would like to book a free consult
 export const enquiryUrl = "/contact/#enquiry";
 export const demoEnquiryHref = "#enquiry";
 
-export const navigation = [
-  ["Home", "/"],
-  ["About", "/about/"],
-  ["Services", "/services/"],
-  ["Packages", "/packages/"],
-  ["Projects", "/projects/"],
-  ["Contact", "/contact/"],
-] as const;
-
 export const demoNavigation = [
   ["Home", "#top"],
   ["About", "#about"],
@@ -35,6 +26,10 @@ export const demoNavigation = [
   ["Projects", "#projects"],
   ["Contact", "#contact"],
 ] as const;
+
+export const navigation = demoNavigation.map(([name, hash]) =>
+  [name, hash === "#top" ? "/" : `/${hash.slice(1)}/`] as const
+);
 
 export const estimates = [
   ["Full Interior", "/estimate/"],
